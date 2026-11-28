@@ -100,6 +100,14 @@ function describeProviderError(data, status, scope) {
     return new ApiError(403, 'nlp_not_enabled', 'FatSecret natural-language meal parsing is not enabled for this API account. Use food search instead.')
   }
 
+  if (code === '13' || /invalid token|invalid consumer|client credential|allow.?list|proxy/i.test(combined)) {
+    return new ApiError(502, 'fatsecret_auth_error', 'FatSecret rejected the server credentials or server IP. Check the client credentials and FatSecret proxy/IP allow-list.')
+  }
+
+  if (code === '14' || /missing scope|invalid_scope|permission|not entitled/i.test(combined)) {
+    return new ApiError(403, 'fatsecret_scope_error', `The FatSecret account does not have the required ${scope} API scope.`)
+  }
+
   if (status === 401 || status === 403) {
     return new ApiError(502, 'fatsecret_auth_error', 'FatSecret rejected the server credentials or the server IP is not allow-listed.')
   }
@@ -137,15 +145,15 @@ async function getAccessToken(scope, env) {
 
 async function callMethodApi(scope, method, params, env) {
   const token = await getAccessToken(scope, env)
-  const form = new URLSearchParams({ method, format: 'json', ...params })
+  const payload = { method, format: 'json', ...params }
   const response = await fetch(`${API_BASE}/server.api`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/x-www-form-urlencoded',
+      'Content-Type': 'application/json',
       Accept: 'application/json',
     },
-    body: form,
+    body: JSON.stringify(payload),
     cache: 'no-store',
   })
   const data = await response.json().catch(() => ({}))
