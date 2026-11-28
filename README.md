@@ -4,14 +4,14 @@ A deliberately small personal calorie and macro diary. The existing AuraElevates
 
 ## Run it locally
 
-Use Node.js 20.19+ or 22.12+ (the minimum supported by Vite 8). Copy `.env.example` to `.env` and fill in your FatSecret Platform API client ID and client secret. Keep `.env` private. Do not add a `VITE_` prefix to either credential.
+Use Node.js 20.19+ or 22.12+ (the minimum supported by Vite 8). You can enter FatSecret credentials in the app after it starts, or copy `.env.example` to `.env` and fill in the values yourself. Keep `.env` private. Do not add a `VITE_` prefix to either credential.
 
 ```bash
 npm install
 npm run dev
 ```
 
-The local Vite server binds to `127.0.0.1`. Food search and detail requests use the local server-side middleware, so the FatSecret client secret and access tokens are never sent to the browser. Without credentials, the diary layout still opens, but food lookup cannot work.
+The local Vite server binds to `127.0.0.1`. Without credentials, the diary layout still opens; choose **Set up on this device** to enter them. That form sends credentials only to the loopback server, which writes them to the ignored `.env` file with restrictive permissions and applies them for the current server session. Values use reversible base64url encoding for file formatting, not encryption; keep `.env` private. Credential values are not returned to the browser, logged, or stored in browser storage. Do not expose the development server through a public tunnel. Food search and detail requests use the local server-side middleware, so the FatSecret client secret and access tokens are never sent to the browser.
 
 ## FatSecret setup
 

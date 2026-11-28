@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
 import AddFoodPanel from './components/AddFoodPanel'
 import AppGate from './components/AppGate'
+import LocalCredentialsDialog from './components/LocalCredentialsDialog'
 import MealGroup from './components/MealGroup'
 import NutritionSummary from './components/NutritionSummary'
 import TargetsDialog from './components/TargetsDialog'
-import { getApiStatus, getFoodDetails } from './lib/api'
+import { getApiStatus, getFoodDetails, getLocalSetupStatus } from './lib/api'
 import { calculateTotals, createId, dateHeading, localDateKey, MEALS, shiftDate } from './lib/nutrition'
 import { readEntries, readTargets, writeEntries, writeTargets } from './lib/storage'
 
@@ -21,6 +22,8 @@ export default function App() {
   const [unlockError, setUnlockError] = useState('')
   const [panelMeal, setPanelMeal] = useState(null)
   const [showTargets, setShowTargets] = useState(false)
+  const [showLocalCredentials, setShowLocalCredentials] = useState(false)
+  const [localSetupAvailable, setLocalSetupAvailable] = useState(false)
   const [foodDetailErrors, setFoodDetailErrors] = useState({})
   const [storageError, setStorageError] = useState(false)
 
@@ -35,6 +38,16 @@ export default function App() {
       setStatusError(error)
       setApiStatus({ authRequired: true, apiConfigured: false, passwordMissing: error.code === 'app_password_missing' })
       setUnlocked(false)
+    })
+    return () => { active = false }
+  }, [])
+
+  useEffect(() => {
+    let active = true
+    getLocalSetupStatus().then((status) => {
+      if (active) setLocalSetupAvailable(status.available === true)
+    }).catch(() => {
+      if (active) setLocalSetupAvailable(false)
     })
     return () => { active = false }
   }, [])
@@ -103,6 +116,17 @@ export default function App() {
       for (const foodId of foodIds) delete next[foodId]
       return next
     })
+  }
+
+  async function handleLocalCredentialsSaved() {
+    setShowLocalCredentials(false)
+    try {
+      const status = await getApiStatus(password)
+      setApiStatus(status)
+      setUnlocked(!status.authRequired || status.unlocked)
+    } catch (error) {
+      setStatusError(error)
+    }
   }
 
   async function unlockApp(candidatePassword) {
@@ -202,7 +226,8 @@ export default function App() {
 
         {!apiStatus.apiConfigured && (
           <div className="notice notice--setup" role="status">
-            Food lookup is not connected yet. Add your FatSecret client ID and secret to `.env` for local use.
+            <span>Food lookup is not connected yet. Add your FatSecret client ID and secret for local use.</span>
+            {localSetupAvailable && <button className="text-button" type="button" onClick={() => setShowLocalCredentials(true)}>Set up on this device</button>}
           </div>
         )}
         {foodDetailsError && (
@@ -259,6 +284,7 @@ export default function App() {
         />
       )}
       {showTargets && <TargetsDialog targets={targets} onClose={() => setShowTargets(false)} onSave={saveTargets} />}
+      {showLocalCredentials && <LocalCredentialsDialog onClose={() => setShowLocalCredentials(false)} onSaved={handleLocalCredentialsSaved} />}
     </div>
   )
 }

@@ -23,6 +23,17 @@ export function getApiStatus(password = '') {
   return request('/api/fatsecret', { password })
 }
 
+export function getLocalSetupStatus() {
+  return request('/api/local-credentials')
+}
+
+export function saveLocalCredentials(clientId, clientSecret) {
+  return request('/api/local-credentials', {
+    method: 'POST',
+    body: { clientId, clientSecret },
+  })
+}
+
 export function searchFoods(searchExpression, password = '') {
   return request('/api/fatsecret', {
     method: 'POST',
