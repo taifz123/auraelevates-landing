@@ -145,15 +145,15 @@ async function getAccessToken(scope, env) {
 
 async function callMethodApi(scope, method, params, env) {
   const token = await getAccessToken(scope, env)
-  const payload = { method, format: 'json', ...params }
+  const form = new URLSearchParams({ method, format: 'json', ...params })
   const response = await fetch(`${API_BASE}/server.api`, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
+      'Content-Type': 'application/x-www-form-urlencoded',
       Accept: 'application/json',
     },
-    body: JSON.stringify(payload),
+    body: form,
     cache: 'no-store',
   })
   const data = await response.json().catch(() => ({}))
