@@ -52,6 +52,8 @@ The Vercel function at `/api/fatsecret` keeps OAuth on the server. Before using 
 
 The hosted API fails closed if `APP_PASSWORD` is missing. The app asks for that passphrase, keeps it in memory for the current page session, and sends it only over the same-origin HTTPS API. This protects the FatSecret proxy from anonymous use; it does not create user accounts or sync the local diary. Also verify FatSecret allows the deployment's outbound IP. Do not publish or configure credentials until the FatSecret IP allow-list and app password are in place.
 
+After adding or changing these variables, trigger a new Vercel deployment. Environment variables are injected when a deployment is built, so an existing deployment will continue to use the previous configuration.
+
 ```bash
 npm run lint
 npm run build
