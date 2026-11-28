@@ -1,13 +1,13 @@
 {
-  "name": "auraelevates-landing",
+  "name": "macro-log",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview --host 127.0.0.1"
   },
   "dependencies": {
     "react": "^19.2.4",
