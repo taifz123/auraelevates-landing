@@ -100,6 +100,10 @@ function describeProviderError(data, status, scope) {
     return new ApiError(403, 'nlp_not_enabled', 'FatSecret natural-language meal parsing is not enabled for this API account. Use food search instead.')
   }
 
+  if (code === '21' || /invalid ip address/i.test(combined)) {
+    return new ApiError(502, 'fatsecret_ip_not_allowed', 'FatSecret rejected this server IP address. Add the deployment egress IP to the FatSecret application allow-list, or use the private Codespaces runtime.')
+  }
+
   if (code === '13' || /invalid token|invalid consumer|client credential|allow.?list|proxy/i.test(combined)) {
     return new ApiError(502, 'fatsecret_auth_error', 'FatSecret rejected the server credentials or server IP. Check the client credentials and FatSecret proxy/IP allow-list.')
   }
