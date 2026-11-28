@@ -20,6 +20,10 @@
 - [x] Update `README.md` and `.env.example` with local setup, server credentials, optional NLP, attribution, and protected Vercel configuration. Keep secret placeholders blank.
 - [x] Work on a separate feature branch. Do not merge to or publish from production `master`.
 
+## Phone access through a private remote workspace
+
+- [ ] “I do not have a pc only phone” and “Private remote workspace.” Make the tracker usable from the phone without Vercel or a public deployment. Load FatSecret credentials only through GitHub Codespaces secrets scoped to this repository; do not request them in chat, store them in a repository file, or expose a credential-writing endpoint in Codespaces. Keep forwarded port 5173 private, install dependencies and start the app automatically, and stop the Codespace when it is not in use. The repository setup is implemented; the user must create and open the Codespace, and end-to-end use remains unverified because this session's GitHub integration lacks Codespaces API access.
+
 
 ## Verification note
 

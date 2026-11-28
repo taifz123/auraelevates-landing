@@ -161,6 +161,7 @@ function fatSecretDevApi(env) {
 
 export default defineConfig(({ mode }) => {
   const projectRoot = process.cwd()
+  const inCodespaces = process.env.CODESPACES === 'true'
   const serverEnv = loadEnv(mode, projectRoot, '')
   if (!serverEnv.FATSECRET_CLIENT_ID && serverEnv.MACRO_LOG_FATSECRET_CLIENT_ID_B64) {
     serverEnv.FATSECRET_CLIENT_ID = Buffer.from(serverEnv.MACRO_LOG_FATSECRET_CLIENT_ID_B64, 'base64url').toString('utf8')
@@ -168,11 +169,14 @@ export default defineConfig(({ mode }) => {
   if (!serverEnv.FATSECRET_CLIENT_SECRET && serverEnv.MACRO_LOG_FATSECRET_CLIENT_SECRET_B64) {
     serverEnv.FATSECRET_CLIENT_SECRET = Buffer.from(serverEnv.MACRO_LOG_FATSECRET_CLIENT_SECRET_B64, 'base64url').toString('utf8')
   }
+  const plugins = [react(), fatSecretDevApi(serverEnv)]
+  if (!inCodespaces) plugins.push(localCredentialsDevApi(serverEnv, projectRoot))
+
   return {
-    plugins: [react(), fatSecretDevApi(serverEnv), localCredentialsDevApi(serverEnv, projectRoot)],
+    plugins,
     base: './',
     server: {
-      host: '127.0.0.1',
+      host: inCodespaces ? '0.0.0.0' : '127.0.0.1',
     },
   }
 })

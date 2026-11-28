@@ -1,0 +1,14 @@
+{
+  "name": "Macro Log",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "forwardPorts": [5173],
+  "portsAttributes": {
+    "5173": {
+      "label": "Macro Log",
+      "onAutoForward": "openBrowser",
+      "visibility": "private"
+    }
+  },
+  "postCreateCommand": "npm ci",
+  "postStartCommand": "nohup npm run dev -- --host 0.0.0.0 --port 5173 --strictPort >/tmp/macro-log-vite.log 2>&1 &"
+}
